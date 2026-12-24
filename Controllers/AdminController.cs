@@ -1,12 +1,21 @@
 using IlaydaTechBlog.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IlaydaTechBlog.Controllers
 {
     public class AdminController : Controller
     {
-        private const string AdminUsername = "admin";
-        private const string AdminPassword = "1234";
+        private readonly IConfiguration _configuration;
+        private readonly IPasswordHasher<AdminLoginViewModel> _passwordHasher;
+
+        public AdminController(
+            IConfiguration configuration,
+            IPasswordHasher<AdminLoginViewModel> passwordHasher)
+        {
+            _configuration = configuration;
+            _passwordHasher = passwordHasher;
+        }
 
         public IActionResult Login()
         {
@@ -27,7 +36,7 @@ namespace IlaydaTechBlog.Controllers
                 return View(model);
             }
 
-            if (model.Username == AdminUsername && model.Password == AdminPassword)
+            if (IsValidAdmin(model))
             {
                 HttpContext.Session.SetString("IsAdminLoggedIn", "true");
                 return RedirectToAction("Index", "AdminPosts");
@@ -41,6 +50,20 @@ namespace IlaydaTechBlog.Controllers
         {
             HttpContext.Session.Remove("IsAdminLoggedIn");
             return RedirectToAction("Login", "Admin");
+        }
+
+        // Bilgiler user-secrets veya ortam değişkenlerinden gelir; tanımlı değilse giriş kapalıdır
+        private bool IsValidAdmin(AdminLoginViewModel model)
+        {
+            var username = _configuration["Admin:Username"];
+            var passwordHash = _configuration["Admin:PasswordHash"];
+
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(passwordHash))
+                return false;
+
+            return _passwordHasher.VerifyHashedPassword(model, passwordHash, model.Password)
+                    != PasswordVerificationResult.Failed
+                && model.Username == username;
         }
     }
 }
