@@ -1,22 +1,22 @@
 # Ilayda Tech Blog
 
-ASP.NET Core MVC ile geliştirdiğim kişisel blog uygulaması. Ziyaretçiler yazıları okur, yönetici panelden yazı ekler, düzenler ve siler.
+A personal blog application built with ASP.NET Core MVC. Visitors read posts, and an admin can add, edit and delete posts from an admin panel.
 
-## Özellikler
+## Features
 
-- Yazı listeleme ve detay sayfaları
-- Yazı ekleme, düzenleme ve silme için yönetim paneli
-- Session tabanlı yönetici girişi (30 dakika zaman aşımı), hash'lenmiş parola
-- Formlarda CSRF koruması ve sunucu tarafı doğrulama
-- Açılışta otomatik uygulanan EF Core migration'ları
+- Post listing and detail pages
+- Admin panel to add, edit and delete posts
+- Session-based admin login (30-minute timeout) with a hashed password
+- CSRF protection on forms and server-side validation
+- EF Core migrations applied automatically at startup
 
-## Teknolojiler
+## Technologies
 
 C#, .NET 10, ASP.NET Core MVC, Entity Framework Core, SQLite, Bootstrap
 
-## Kurulum
+## Getting started
 
-[.NET 10 SDK](https://dotnet.microsoft.com/download) gerekir.
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
 git clone https://github.com/ilaydaisa/IlaydaTechBlog.git
@@ -24,38 +24,38 @@ cd IlaydaTechBlog
 dotnet run --launch-profile http
 ```
 
-Uygulama http://localhost:5079 adresinde açılır. Yönetim paneli `/Admin/Login` adresindedir.
+The app opens at http://localhost:5079. The admin panel is at `/Admin/Login`.
 
-### Yönetici hesabı
+### Admin account
 
-Yönetici bilgileri repoda tutulmaz. Tanımlanmadıkça panele giriş kapalıdır.
+Admin credentials are not kept in the repository. Until they are configured, the panel is closed to login.
 
-Önce parolanın hash'ini üretin:
+First, generate the hash of your password:
 
 ```bash
 dotnet run -- hash-password
 ```
 
-Çıkan hash'i kullanıcı adıyla birlikte kaydedin:
+Save the resulting hash together with a username:
 
 ```bash
-dotnet user-secrets set "Admin:Username" "kullanici-adi"
-dotnet user-secrets set "Admin:PasswordHash" "uretilen-hash"
+dotnet user-secrets set "Admin:Username" "your-username"
+dotnet user-secrets set "Admin:PasswordHash" "generated-hash"
 ```
 
-Sunucuda aynı değerler `Admin__Username` ve `Admin__PasswordHash` ortam değişkenleriyle verilir.
+On a server, the same values are provided through the `Admin__Username` and `Admin__PasswordHash` environment variables.
 
-## Proje yapısı
+## Project structure
 
 ```text
-Controllers/   Sayfa, yazı ve yönetim controller'ları
+Controllers/   Page, post and admin controllers
 Data/          EF Core DbContext
-Migrations/    Veritabanı migration'ları
-Models/        Yazı ve giriş modelleri
-Views/         Razor sayfaları
-wwwroot/       CSS, JavaScript ve kütüphaneler
+Migrations/    Database migrations
+Models/        Post and login models
+Views/         Razor pages
+wwwroot/       CSS, JavaScript and libraries
 ```
 
-## Bilinen sınırlamalar
+## Known limitations
 
-Bu bir öğrenme projesidir. Tek yönetici hesabı destekler ve giriş denemelerini sınırlamaz.
+This is a learning project. It supports a single admin account and does not rate-limit login attempts.
